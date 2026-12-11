@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>团队任务管理 · 技术与研发中心（技术组）试题一</title>
+<style>
+  :root{
+    --bg:#f6f7f9;--card:#fff;--line:#e5e7eb;--ink:#111827;--ink2:#4b5563;--ink3:#6b7280;
+    --blue:#2563eb;--blue-soft:#eef2ff;--green:#0f766e;--green-soft:#e8f5f2;--red:#b91c1c;--red-soft:#fef2f2;
+    --r:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);color:var(--ink);
+    font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 48px}
+
+  /* ---------- 页头 ---------- */
+  .head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between;margin-bottom:18px}
+  .head h1{margin:0;font-size:22px;letter-spacing:.3px}
+  .sub{margin:4px 0 0;color:var(--ink3);font-size:13px}
+  .persist{
+    background:var(--red-soft);border:1px solid #fecaca;color:var(--red);
+    font-size:13px;padding:8px 12px;border-radius:8px;max-width:100%;
+  }
+
+  /* ---------- 统计条（全量口径） ---------- */
+  .stats{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-bottom:16px}
+  .stat{
+    grid-column:span 4;background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+    padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;min-height:88px;
+  }
+  .stat-k{color:var(--ink3);font-size:13px}
+  .stat-v{font-size:30px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;margin-top:auto}
+  .stat:nth-child(2) .stat-v{color:var(--blue)}
+  .stat:nth-child(3) .stat-v{color:var(--green)}
+
+  /* ---------- 面板 ---------- */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;margin-bottom:16px}
+  .panel-t{margin:0 0 14px;font-size:15px;font-weight:600}
+  .bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .bar .panel-t{margin:0}
+
+  /* ---------- 新增表单 ---------- */
+  .form{display:grid;grid-template-columns:120px minmax(0,1fr) 150px auto;gap:14px;align-items:start}
+  .field{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .field label{font-size:13px;color:var(--ink2);font-weight:600}
+  .field input{
+    width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;
+    font:inherit;color:var(--ink);background:#fff;transition:border-color .15s,box-shadow .15s;
+  }
+  .field input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.14)}
+  .field input[aria-invalid="true"]{border-color:var(--red);background:var(--red-soft)}
+  .err{margin:0;min-height:18px;font-size:12px;color:var(--red);line-height:1.4}
+  .f-submit{padding-top:25px}
+  .btn{
+    width:100%;padding:10px 18px;border:1px solid var(--blue);background:var(--blue);color:#fff;
+    border-radius:8px;font:inherit;font-weight:600;cursor:pointer;transition:filter .15s;
+  }
+  .btn:hover{filter:brightness(1.06)}
+  .btn:active{filter:brightness(.94)}
+  .btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+  /* ---------- 筛选 ---------- */
+  .tabs{display:inline-flex;background:#f3f4f6;border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px}
+  .tab{
+    border:0;background:transparent;color:var(--ink2);font:inherit;font-size:13px;
+    padding:6px 14px;border-radius:7px;cursor:pointer;transition:background .15s,color .15s;
+  }
+  .tab:hover{color:var(--ink)}
+  .tab.is-on{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+  .tab:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+
+  /* ---------- 表格 ---------- */
+  .tbl{width:100%;border-collapse:collapse}
+  .tbl th{
+    text-align:left;font-size:12px;font-weight:600;color:var(--ink3);letter-spacing:.4px;
+    padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;
+  }
+  .tbl td{padding:11px 10px;border-bottom:1px solid #f1f2f4;vertical-align:middle}
+  .tbl tbody tr:hover{background:#fafbfc}
+  .tbl tbody tr:last-child td{border-bottom:0}
+  .ta-r{text-align:right}
+  .c-id{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;color:var(--ink2);white-space:nowrap}
+  .c-name{font-weight:500}
+  .tag{
+    display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;
+  }
+  .tag-todo{background:var(--blue-soft);color:#3730a3}
+  .tag-done{background:var(--green-soft);color:var(--green)}
+  .do{
+    border:1px solid var(--line);background:#fff;color:var(--ink2);font:inherit;font-size:13px;
+    padding:5px 12px;border-radius:7px;cursor:pointer;white-space:nowrap;
+  }
+  .do:hover{border-color:var(--blue);color:var(--blue);background:var(--blue-soft)}
+  .do:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  .dash{color:#c3c8d0}
+  .empty td{text-align:center;color:var(--ink3);padding:34px 10px;border-bottom:0}
+
+  .foot{color:var(--ink3);font-size:12.5px;text-align:center;margin-top:22px}
+
+  /* ---------- 响应式：≤1080 两栏，≤640 单栏 + 卡片化表格 ---------- */
+  @media (max-width:1080px){
+    .form{grid-template-columns:1fr 1fr}
+    .f-submit{grid-column:span 2;padding-top:0}
+  }
+  @media (max-width:680px){
+    .wrap{padding:20px 14px 40px}
+    .stats{gap:10px}
+    .stat{grid-column:span 12;min-height:0;flex-direction:row;align-items:center;gap:10px;padding:12px 14px}
+    .stat-v{font-size:20px;margin:0}
+    .form{grid-template-columns:1fr;gap:10px}
+    .f-submit{grid-column:span 1}
+    .panel{padding:16px 14px}
+    .tbl thead{display:none}
+    .tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}
+    .tbl tr{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+    .tbl tr:hover{background:#fff}
+    .tbl td{border:0;padding:4px 0;display:flex;gap:12px;justify-content:space-between;align-items:center}
+    .tbl td::before{content:attr(data-label);color:var(--ink3);font-size:12.5px;font-weight:600;flex:0 0 auto}
+    .tbl td.ta-r{text-align:left}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="head">
+    <div>
+      <h1>团队任务管理</h1>
+      <p class="sub">澜骁科技 2026 年招新 · 二轮面试专业实操考核 · 技术与研发中心（技术组）试题一</p>
+    </div>
+    <p class="persist" id="persistWarn" hidden>当前浏览器禁用了本地存储，本次更改不会被保存。</p>
+  </header>
+
+  <section class="stats" aria-live="polite">
+    <div class="stat"><span class="stat-k">任务总数</span><span class="stat-v" id="sTotal">0</span></div>
+    <div class="stat"><span class="stat-k">待完成</span><span class="stat-v" id="sTodo">0</span></div>
+    <div class="stat"><span class="stat-k">已完成</span><span class="stat-v" id="sDone">0</span></div>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel-t">新增任务</h2>
+    <form class="form" id="addForm" novalidate>
+      <div class="field">
+        <label for="fId">任务编号</label>
+        <input id="fId" name="id" type="text" autocomplete="off" placeholder="如 T005" aria-describedby="eId">
+        <p class="err" id="eId" role="alert"></p>
+      </div>
+      <div class="field">
+        <label for="fName">任务名称</label>
+        <input id="fName" name="name" type="text" autocomplete="off" placeholder="如 版本发布检查" aria-describedby="eName">
+        <p class="err" id="eName" role="alert"></p>
+      </div>
+      <div class="field">
+        <label for="fOwner">负责人</label>
+        <input id="fOwner" name="owner" type="text" autocomplete="off" placeholder="如 成员E" aria-describedby="eOwner">
+        <p class="err" id="eOwner" role="alert"></p>
+      </div>
+      <div class="field f-submit">
+        <label for="btnAdd" hidden>提交</label>
+        <button class="btn" id="btnAdd" type="submit">添加任务</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="bar">
+      <h2 class="panel-t">任务列表</h2>
+      <div class="tabs" role="tablist" aria-label="按状态筛选">
+        <button class="tab is-on" role="tab" type="button" data-filter="all" aria-selected="true">全部</button>
+        <button class="tab" role="tab" type="button" data-filter="todo" aria-selected="false">待完成</button>
+        <button class="tab" role="tab" type="button" data-filter="done" aria-selected="false">已完成</button>
+      </div>
+    </div>
+    <table class="tbl">
+      <caption hidden>任务列表：编号、名称、负责人、状态与操作</caption>
+      <thead>
+        <tr>
+          <th scope="col">编号</th>
+          <th scope="col">任务名称</th>
+          <th scope="col">负责人</th>
+          <th scope="col">状态</th>
+          <th scope="col" class="ta-r">操作</th>
+        </tr>
+      </thead>
+      <tbody id="listBody"></tbody>
+    </table>
+  </section>
+
+  <footer class="foot">统计口径：三个计数始终基于全部任务，不随列表筛选变化 · 数据保存在本机 localStorage</footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var KEY = 'lanziao.taskmgr.v1';
+
+  var SEED = [
+    { id: 'T001', name: '项目需求整理',     owner: '成员A', status: 'todo' },
+    { id: 'T002', name: '宣传文案撰写',     owner: '成员B', status: 'done' },
+    { id: 'T003', name: '实验数据整理',     owner: '成员C', status: 'todo' },
+    { id: 'T004', name: '项目汇报材料制作', owner: '成员D', status: 'done' }
+  ];
+
+  var tasks = [];        // 唯一真源
+  var filter = 'all';    // 'all' | 'todo' | 'done'
+  var canPersist = true;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var elForm = $('addForm'), elBody = $('listBody'), elWarn = $('persistWarn');
+  var fId = $('fId'), fName = $('fName'), fOwner = $('fOwner');
+  var eId = $('eId'), eName = $('eName'), eOwner = $('eOwner');
+
+  /* ---------------- 存储层 ---------------- */
+  function copy(list) {
+    return list.map(function (t) {
+      return { id: t.id, name: t.name, owner: t.owner, status: t.status };
+    });
+  }
+  function isTask(t) {
+    return !!t && typeof t.id === 'string' && typeof t.name === 'string' &&
+      typeof t.owner === 'string' && (t.status === 'todo' || t.status === 'done');
+  }
+  function load() {
+    var raw = null;
+    try { raw = localStorage.getItem(KEY); } catch (e) { canPersist = false; }
+
+    if (raw === null) {                    // 仅首次播种，绝不用 length === 0 判断
+      tasks = copy(SEED);
+      save();
+      return;
+    }
+    try {
+      var parsed = JSON.parse(raw);
+      tasks = Array.isArray(parsed) ? parsed.filter(isTask) : copy(SEED);
+    } catch (e) {
+      tasks = copy(SEED);
+    }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(tasks)); }
+    catch (e) { canPersist = false; elWarn.hidden = false; }
+  }
+
+  /* ---------------- 选择器：统计与筛选彻底分开 ---------------- */
+  function stats() {
+    var todo = 0, done = 0;
+    for (var i = 0; i < tasks.length; i++) {
+      if (tasks[i].status === 'todo') { todo++; } else { done++; }
+    }
+    return { total: tasks.length, todo: todo, done: done };
+  }
+  function visible() {
+    if (filter === 'all') { return tasks; }
+    return tasks.filter(function (t) { return t.status === filter; });
+  }
+
+  /* ---------------- 校验 ---------------- */
+  function validate(draft) {
+    var errs = {};
+    var id = draft.id.trim(), name = draft.name.trim(), owner = draft.owner.trim();
+
+    if (!id) {
+      errs.id = '任务编号不能为空';
+    } else {
+      var key = id.toLowerCase();
+      var dup = tasks.some(function (t) { return t.id.trim().toLowerCase() === key; });
+      if (dup) { errs.id = '编号「' + id + '」已存在，请更换'; }
+    }
+    if (!name) { errs.name = '任务名称不能为空'; }
+    if (!owner) { errs.owner = '负责人不能为空'; }
+    return errs;
+  }
+
+  function paintError(input, box, msg) {
+    box.textContent = msg || '';
+    if (msg) { input.setAttribute('aria-invalid', 'true'); }
+    else { input.removeAttribute('aria-invalid'); }
+  }
+  function clearErrors() {
+    paintError(fId, eId, '');
+    paintError(fName, eName, '');
+    paintError(fOwner, eOwner, '');
+  }
+
+  /* ---------------- 视图 ---------------- */
+  function renderStats() {
+    var s = stats();
+    $('sTotal').textContent = s.total;
+    $('sTodo').textContent = s.todo;
+    $('sDone').textContent = s.done;
+  }
+
+  function statusTag(status) {
+    var span = document.createElement('span');
+    span.className = 'tag ' + (status === 'todo' ? 'tag-todo' : 'tag-done');
+    span.textContent = status === 'todo' ? '待完成' : '已完成';
+    return span;
+  }
+
+  function completeButton(id) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'do';
+    b.textContent = '标记完成';
+    b.setAttribute('data-id', id);
+    b.setAttribute('aria-label', '将任务 ' + id + ' 标记为已完成');
+    return b;
+  }
+
+  function cell(label, node, cls) {
+    var td = document.createElement('td');
+    td.setAttribute('data-label', label);
+    if (cls) { td.className = cls; }
+    if (typeof node === 'string') { td.textContent = node; }
+    else { td.appendChild(node); }
+    return td;
+  }
+
+  function renderList() {
+    var rows = visible();
+    elBody.replaceChildren();
+
+    if (rows.length === 0) {
+      var tr0 = document.createElement('tr');
+      tr0.className = 'empty';
+      var td0 = document.createElement('td');
+      td0.colSpan = 5;
+      td0.textContent = filter === 'all' ? '暂无任务，请在上方新增' : '当前筛选下没有任务';
+      tr0.appendChild(td0);
+      elBody.appendChild(tr0);
+      return;
+    }
+
+    rows.forEach(function (t) {
+      var tr = document.createElement('tr');
+      tr.appendChild(cell('编号', t.id, 'c-id'));
+      tr.appendChild(cell('任务名称', t.name, 'c-name'));
+      tr.appendChild(cell('负责人', t.owner));
+      tr.appendChild(cell('状态', statusTag(t.status)));
+
+      var act = document.createElement('td');
+      act.className = 'ta-r';
+      act.setAttribute('data-label', '操作');
+      if (t.status === 'todo') {
+        act.appendChild(completeButton(t.id));
+      } else {
+        var dash = document.createElement('span');
+        dash.className = 'dash';
+        dash.textContent = '—';
+        act.appendChild(dash);
+      }
+      tr.appendChild(act);
+      elBody.appendChild(tr);
+    });
+  }
+
+  function renderTabs() {
+    var tabs = document.querySelectorAll('.tab');
+    for (var i = 0; i < tabs.length; i++) {
+      var on = tabs[i].getAttribute('data-filter') === filter;
+      tabs[i].classList.toggle('is-on', on);
+      tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+  }
+
+  function render() {
+    renderStats();
+    renderList();
+    renderTabs();
+  }
+
+  /* ---------------- 动作 ---------------- */
+  function addTask(draft) {
+    var id = draft.id.trim();
+    var t = {
+      id: id,
+      name: draft.name.trim(),
+      owner: draft.owner.trim(),
+      status: 'todo'                      // 新增任务初始状态固定为待完成
+    };
+    tasks.push(t);
+    save();
+
+    // 新增后若当前筛选看不到它，自动回到「全部」，避免「点了没反应」的错觉
+    if (filter === 'done') { filter = 'all'; }
+    render();
+  }
+
+  function completeTask(id) {
+    for (var i = 0; i < tasks.length; i++) {
+      if (tasks[i].id === id) {
+        if (tasks[i].status === 'done') { return; }   // 幂等 + 单向，无回退
+        tasks[i].status = 'done';
+        save();
+        render();
+        return;
+      }
+    }
+  }
+
+  /* ---------------- 事件 ---------------- */
+  elForm.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var draft = { id: fId.value, name: fName.value, owner: fOwner.value };
+    var errs = validate(draft);
+
+    paintError(fId, eId, errs.id);
+    paintError(fName, eName, errs.name);
+    paintError(fOwner, eOwner, errs.owner);
+
+    var firstBad = errs.id ? fId : (errs.name ? fName : (errs.owner ? fOwner : null));
+    if (firstBad) { firstBad.focus(); return; }
+
+    addTask(draft);
+    elForm.reset();
+    clearErrors();
+    fId.focus();
+  });
+
+  elBody.addEventListener('click', function (ev) {
+    var target = ev.target;
+    if (!target || !target.classList || !target.classList.contains('do')) { return; }
+    completeTask(target.getAttribute('data-id'));
+  });
+
+  var tabBox = document.querySelector('.tabs');
+  tabBox.addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('.tab') : null;
+    if (!b) { return; }
+    filter = b.getAttribute('data-filter');
+    render();                              // 只影响列表，统计不动
+  });
+
+  [[fId, eId], [fName, eName], [fOwner, eOwner]].forEach(function (pair) {
+    pair[0].addEventListener('input', function () { paintError(pair[0], pair[1], ''); });
+  });
+
+  /* ---------------- 启动 ---------------- */
+  load();
+  if (!canPersist) { elWarn.hidden = false; }
+  render();
+})();
+</script>
+</body>
+</html>
